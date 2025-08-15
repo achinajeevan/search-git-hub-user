@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub User Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-900 text-gray-100 font-sans min-h-screen p-6">
+    <!-- Search Section -->
+    <div class="max-w-3xl mx-auto mb-8">
+      <div
+        class="bg-gray-800 rounded-2xl shadow-lg p-4 flex gap-2 border border-gray-700"
+      >
+        <input
+          type="text"
+          placeholder="Search GitHub username..."
+          class="inp flex-grow bg-transparent border-none outline-none text-gray-100 placeholder-gray-400"
+        />
+        <button
+          class="btn bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-lg font-medium transition"
+        >
+          Search
+        </button>
+      </div>
+    </div>
+
+    <!-- User Details Section -->
+    <div
+      class="cardui max-w-3xl mx-auto bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-700"
+    >
+      <!-- Top Section -->
+    </div>
+
+    <script>
+      let btn = document.querySelector(".btn");
+      let inp = document.querySelector(".inp");
+      let following = document.querySelector(".following");
+      let card = document.querySelector(".cardui");
+
+      function getuser(username) {
+        return fetch(`https://api.github.com/users/${username}`).then(
+          (rawdata) => {
+            if(!rawdata.ok){
+              card.innerHTML = "<h1 class='font-thin text-5xl text-red-500'> User not found </h1>"
+              throw new Error("user not found");
+            }
+            return rawdata.json();
+          }
+        );
+      }
+
+      function followershandle(num){
+        
+        if(num > 1000){
+          return num = ((num/1000).toFixed(1).endsWith(".0") ? (num/1000).toFixed(1).slice(0, -2) : (num/1000).toFixed(1)) + "K";
+        }
+        return num;
+      }
+
+
+
+      function design(dets) {
+        console.log(dets);
+        let Joineddate = new Date(dets.created_at);
+        let dateformat = Joineddate.toLocaleDateString("en-US",{
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        })
+        // document.querySelector(".joined").innerHTML = `Joined : ${dateformat}`;confused
+
+        let data = `<div class="flex items-center gap-6">
+      <img src="${dets.avatar_url}" alt="User Avatar"
+        class="w-24 h-24 rounded-full border-4 border-gray-700">
+      <div>
+        <h2 class="text-2xl font-bold">${dets.login ? dets.login : "N/A"}</h2>
+        <p class="text-blue-400">${dets.name ? dets.name : "N/A"}</p>
+        <p class=" mt-2 text-gray-300">joined : ${dateformat}</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="flex justify-around mt-6 bg-gray-900 rounded-xl p-4 border border-gray-700">
+      <div class="text-center">
+        <p class="text-gray-400 text-sm">Repos</p>
+        <p class="text-xl font-bold">${dets.public_repos}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-gray-400 text-sm">Followers</p>
+        <p class="text-xl font-bold">${followershandle(dets.followers)}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-gray-400 text-sm">Following</p>
+        <p class="following text-xl font-bold">${dets.following}</p>
+      </div>
+    </div>
+
+    <!-- Bio -->
+    <div class="mt-6">
+      <p class="text-gray-300">${dets.bio ? dets.bio : "bio not available"}</p>
+    </div>
+
+    <!-- Extra Info -->
+    <div class="grid grid-cols-2 gap-4 mt-6">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 20s8-4.35 8-10A8 8 0 10 10 20zm0-11a1 1 0 110-2 1 1 0 010 2z" clip-rule="evenodd" />
+        </svg>
+        <span>${dets.location ? dets.location : "not mentioned"}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M2.003 5.884l8 4.8 8-4.8V14a1 1 0 01-1 1H3a1 1 0 01-1-1V5.884z" />
+        </svg>
+        <a href="#" class="text-blue-400 hover:text-blue-300">Website</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 3a1 1 0 00-.894.553L7.382 7H3a1 1 0 000 2h4.382l1.724 3.447A1 1 0 0010 13h6a1 1 0 000-2h-5.618l1.724-3.447A1 1 0 0010 3z" clip-rule="evenodd" />
+        </svg>
+        <span>${dets.company}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M4 3h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zm0 2v10h12V5H4z" />
+        </svg>
+        <span>Blog</span>
+      </div>
+    </div>`;
+
+    card.innerHTML = data;
+      }
+
+      btn.addEventListener("click", function () {
+        let username = inp.value.trim();
+        if (username.length > 0) {
+          localStorage.setItem("lastused", username);
+          getuser(username).then(data => design(data))
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", function(){
+        let lastdata = localStorage.getItem("lastused");
+        if(lastdata){
+          inp.value = lastdata;
+          getuser(lastdata).then((data) => design(data))
+          inp.value = "";
+        }
+      })
+    </script>
+  </body>
+</html>
